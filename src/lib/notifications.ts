@@ -44,11 +44,13 @@ export async function requestNotificationPermissions(): Promise<{
   return { granted: result.status === 'granted', canAskAgain: result.canAskAgain };
 }
 
-export async function showArrivalNotification(placeName: string): Promise<void> {
+export async function showArrivalNotification(placeName: string, icon?: string): Promise<void> {
+  const emoji = icon ?? '⭐';
+
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: '近づきました',
-      body: `${placeName} の近くに入りました`,
+      title: `${emoji} ${placeName} にとうちゃく！`,
+      body: '登録した場所の近くにいます',
       sound: true,
     },
     // channelId は content ではなく trigger 側に指定する仕様

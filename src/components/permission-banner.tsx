@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -11,23 +11,25 @@ type PermissionBannerProps = {
   onRequestPermissions: () => void;
 };
 
+type PermissionItem = {
+  key: string;
+  label: string;
+  granted: boolean;
+};
+
 export function PermissionBanner({
   foregroundLocation,
   backgroundLocation,
   notifications,
   onRequestPermissions,
 }: PermissionBannerProps) {
-  const missing: string[] = [];
+  const items: PermissionItem[] = [
+    { key: 'foreground', label: '位置情報(使用中)', granted: foregroundLocation },
+    { key: 'background', label: '位置情報(常に)', granted: backgroundLocation },
+    { key: 'notifications', label: '通知', granted: notifications },
+  ];
 
-  if (!foregroundLocation) {
-    missing.push('位置情報(使用中)');
-  }
-  if (!backgroundLocation) {
-    missing.push('位置情報(常に)');
-  }
-  if (!notifications) {
-    missing.push('通知');
-  }
+  const missing = items.filter((item) => !item.granted);
 
   if (missing.length === 0) {
     return null;
@@ -35,13 +37,26 @@ export function PermissionBanner({
 
   return (
     <ThemedView type="backgroundElement" style={styles.banner}>
-      <ThemedText type="smallBold">権限が必要です</ThemedText>
+      <ThemedText type="smallBold">あと少し！</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        接近通知には {missing.join('・')} の許可が必要です。
+        {missing.map((item) => item.label).join('・')} を許可すると、接近通知が届きます。
       </ThemedText>
+
+      <View style={styles.checklist}>
+        {items.map((item) => (
+          <ThemedText
+            key={item.key}
+            type="small"
+            themeColor={item.granted ? 'text' : 'textSecondary'}
+            style={styles.checkItem}>
+            {item.granted ? '✓' : '○'} {item.label}
+          </ThemedText>
+        ))}
+      </View>
+
       <Pressable style={styles.button} onPress={onRequestPermissions}>
         <ThemedText type="smallBold" style={styles.buttonText}>
-          権限をリクエスト
+          許可する
         </ThemedText>
       </Pressable>
     </ThemedView>
@@ -58,6 +73,12 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     gap: Spacing.two,
     zIndex: 1,
+  },
+  checklist: {
+    gap: Spacing.one,
+  },
+  checkItem: {
+    fontSize: 13,
   },
   button: {
     alignSelf: 'flex-start',

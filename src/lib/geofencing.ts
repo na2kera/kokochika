@@ -39,7 +39,7 @@ async function saveInsideRegionIds(ids: string[]): Promise<void> {
 
 const EARTH_RADIUS_M = 6371000;
 
-function distanceInMeters(
+export function distanceInMeters(
   lat1: number,
   lon1: number,
   lat2: number,
@@ -89,7 +89,7 @@ TaskManager.defineTask(GEOFENCE_TASK_NAME, async ({ data, error }) => {
   const places = await getPlaces();
   const place = places.find((item) => item.id === regionId);
 
-  await showArrivalNotification(place?.name ?? '登録地点');
+  await showArrivalNotification(place?.name ?? '登録地点', place?.icon);
 });
 
 export async function checkLocationPermissions(): Promise<{
@@ -158,10 +158,10 @@ async function markCurrentlyInsideRegions(places: Place[]): Promise<void> {
 
 export async function syncGeofences(
   trigger: 'startup' | 'user-action' = 'user-action',
-): Promise<void> {
+): Promise<'synced' | 'missing-permissions'> {
   const { foreground, background } = await checkLocationPermissions();
   if (!foreground || !background) {
-    return;
+    return 'missing-permissions';
   }
 
   const places = await getPlaces();
@@ -172,7 +172,7 @@ export async function syncGeofences(
       await Location.stopGeofencingAsync(GEOFENCE_TASK_NAME);
     }
     await saveInsideRegionIds([]);
-    return;
+    return 'synced';
   }
 
   // iOS はアプリ終了中も Geofence イベントで再起動されるため inside セットが
@@ -196,4 +196,5 @@ export async function syncGeofences(
   }));
 
   await Location.startGeofencingAsync(GEOFENCE_TASK_NAME, regions);
+  return 'synced';
 }

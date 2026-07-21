@@ -23,7 +23,7 @@ export default function AppTabs() {
             <TabButton>地図</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>地点一覧</TabButton>
+            <TabButton>わたしの場所</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
